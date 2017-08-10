@@ -10,3 +10,16 @@
 
     RETURN token;
     END
+
+***
+    CREATE FUNCTION `generateToken`() RETURNS int(11)
+    BEGIN
+	DECLARE token INT(11);
+        SET token = ROUND( RAND() * (999999999 - 100000000) + 100000000 );
+    
+        WHILE ( EXISTS( SELECT login_id FROM login_trail WHERE login_id = token) ) DO
+		SET @token := ROUND( RAND() * (999999999 - 100000000) + 100000000 );
+        END WHILE;
+    
+    RETURN token;
+    END
