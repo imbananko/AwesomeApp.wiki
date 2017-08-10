@@ -1,3 +1,17 @@
+    ALTER TABLE `db_grad_cs_1917`.`login_trail` 
+    DROP FOREIGN KEY `login_trail_ibfk_1`,
+    DROP FOREIGN KEY `login_trail_ibfk_2`;
+    ALTER TABLE `db_grad_cs_1917`.`login_trail` 
+    CHANGE COLUMN `logged_in_user_id` `logged_in_user_id` CHAR(40) NULL ,
+    CHANGE COLUMN `logged_in_auser_id` `logged_in_auser_id` CHAR(40) NULL ;
+    ALTER TABLE `db_grad_cs_1917`.`login_trail` 
+    ADD CONSTRAINT `login_trail_ibfk_1`
+        FOREIGN KEY (`logged_in_user_id`)
+        REFERENCES `db_grad_cs_1917`.`users` (`user_id`),
+    ADD CONSTRAINT `login_trail_ibfk_2`
+        FOREIGN KEY (`logged_in_auser_id`)
+        REFERENCES `db_grad_cs_1917`.`anonymous_users` (`anonymous_user_id`);
+***
     CREATE FUNCTION `getToken`(userName VARCHAR(40)) 
     RETURNS int(11)
     BEGIN
