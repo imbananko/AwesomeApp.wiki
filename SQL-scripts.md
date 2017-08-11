@@ -91,3 +91,38 @@
             GROUP BY deal_instrument_id) subSell ON i.instrument_id = subSell.deal_instrument_id;
   
     END
+***
+    CREATE PROCEDURE `getTradesQuantityById`(IN counterPartyId INT(11))
+    BEGIN
+        SET SESSION group_concat_max_len = 1000000;
+
+        SELECT CONCAT('SELECT ',
+            GROUP_CONCAT(
+                    CONCAT(
+                        "MAX(IF(`instrument_name` = '", data.instrument_name, '\',trades_count,NULL)) AS `',
+                            instrument_name, '`')),' 
+                        FROM (SELECT
+                        i.instrument_name,
+                        SUM(d.deal_quantity) AS `trades_count`
+                        FROM deal d
+                            LEFT JOIN instrument i ON d.deal_instrument_id = i.instrument_id
+                            WHERE d.deal_counterparty_id = ', counterPartyId,
+                            ' GROUP BY d.deal_counterparty_id, d.deal_instrument_id
+                            ORDER BY i.instrument_name) as tableFrom')
+                        INTO @SQL
+                        FROM
+                            (SELECT
+                            i.instrument_name,
+                            SUM(d.deal_quantity) AS 'trades_count'
+                            FROM deal d
+                            LEFT JOIN instrument i ON d.deal_instrument_id = i.instrument_id
+                            WHERE d.deal_counterparty_id = counterPartyId
+                            GROUP BY d.deal_counterparty_id, d.deal_instrument_id) AS data;
+
+                            SELECT @SQL; -- see the query only for debug
+
+                            PREPARE stmt FROM @SQL;
+                            EXECUTE stmt;
+                            DEALLOCATE PREPARE stmt;
+    
+    END
