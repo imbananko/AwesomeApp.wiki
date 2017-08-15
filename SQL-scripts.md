@@ -79,14 +79,14 @@
     CREATE PROCEDURE `getAverageBetween`(IN dateFrom NVARCHAR(30), IN dateTo NVARCHAR(30))
     BEGIN
 
-        SELECT UNIX_TIMESTAMP(dateFrom), UNIX_TIMESTAMP(dateTo);
-        SELECT i.instrument_name, subBuy.AverageBuy, subSell.AverageSell FROM instrument i
+        -- SELECT UNIX_TIMESTAMP(dateFrom), UNIX_TIMESTAMP(dateTo);
+        SELECT i.instrument_name as 'instrumentName', subBuy.averageBuy, subSell.averageSell FROM instrument i
         LEFT JOIN (
-            SELECT d.deal_instrument_id, AVG(d.deal_amount * d.deal_quantity) AS AverageBuy FROM deal d
+            SELECT d.deal_instrument_id, AVG(d.deal_amount * d.deal_quantity) AS averageBuy FROM deal d
             WHERE d.deal_type = 'B' AND UNIX_TIMESTAMP(d.deal_time) BETWEEN UNIX_TIMESTAMP(dateFrom) AND UNIX_TIMESTAMP(dateTo)
             GROUP BY deal_instrument_id) subBuy ON i.instrument_id = subBuy.deal_instrument_id
         LEFT JOIN (
-            SELECT d.deal_instrument_id, AVG(d.deal_amount * d.deal_quantity) AS AverageSell FROM deal d
+            SELECT d.deal_instrument_id, AVG(d.deal_amount * d.deal_quantity) AS averageSell FROM deal d
             WHERE d.deal_type = 'S' AND UNIX_TIMESTAMP(d.deal_time) BETWEEN UNIX_TIMESTAMP(dateFrom) AND UNIX_TIMESTAMP(dateTo)
             GROUP BY deal_instrument_id) subSell ON i.instrument_id = subSell.deal_instrument_id;
   
