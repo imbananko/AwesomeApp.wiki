@@ -119,7 +119,7 @@
                             WHERE d.deal_counterparty_id = counterPartyId
                             GROUP BY d.deal_counterparty_id, d.deal_instrument_id) AS data;
 
-                            SELECT @SQL; -- see the query only for debug
+                            -- SELECT @SQL; -- see the query only for debug
 
                             PREPARE stmt FROM @SQL;
                             EXECUTE stmt;
